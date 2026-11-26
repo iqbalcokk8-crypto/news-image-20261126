@@ -16,6 +16,19 @@
 // the explicit region split (America 2, Europe 6, Asia 10, Mideast 1,
 // Africa 1). Rejected as 26 Nov replacements: Iowa detonation success and
 // the Musk/SpaceX pledge — both first reported 25 Nov.
+// v2.2 (26 Nov 2026, after ChatGPT re-audit round 3, 8.5/10): final
+// micro-patch only, no redesign, no new stories. Story 9 sum changed from
+// "SHIPMENTS PAUSED." to "AI RELEASES MAY SLIP." — the Nvidia server halt
+// is a separate story (no. 16); story 9 is the US export rules that may
+// delay China's AI model releases. Lead 2 sum shortened to "OVER 100,000
+// TONS. ODESA PORT SHIPMENTS NEARLY STOPPED." — its old 3rd line was
+// 447 px wide and overlapped the CLAIM badge (badge starts at 408 px);
+// the new 3rd line ("STOPPED.") is 141 px wide, so no overlap remains.
+// A geometry-based collision check (headline vs. summary, summary vs.
+// source, summary vs. badge, source vs. badge, DATE CHECK vs. footer)
+// is run on every render; the lead head/sum band shares 4 px vertically
+// for 2-line heads, but both are the same INK colour, so no visible
+// defect — confirmed by the 1024 px visual QA.
 // Every story's date was re-checked against its FIRST report date:
 // stories first reported 25 Nov (tariffs, Ras Tanura, Cairo fire,
 // Tiangong, Liverpool) or 24 Nov (Huang) sit in the DATE CHECK box.
@@ -464,7 +477,7 @@ function numberTag(x: number, y: number, n: string): void {
 type Story = { n: string; scene: Scene; head: string; sum: string; src: string; status: string; badgeColor: RGB };
 const LEADS: Story[] = [
   { n: '1', scene: sceneParade, head: "MACY'S 100TH PARADE POSTPONED", sum: 'FORECAST: GUSTS UP TO 60 MPH. PARADE TO SATURDAY, FIRST IN 100 YEARS.', src: 'AP', status: 'CONFIRMED', badgeColor: LEAF },
-  { n: '2', scene: sceneShip, head: 'UKRAINE SAYS RUSSIA HIT TWO GRAIN SHIPS', sum: 'TWO SHIPS, 100,000 TONS OF GRAIN. BLACK SEA PORT SHIPMENTS NEARLY STOPPED.', src: 'REUTERS', status: 'CLAIM', badgeColor: RED },
+  { n: '2', scene: sceneShip, head: 'UKRAINE SAYS RUSSIA HIT TWO GRAIN SHIPS', sum: 'OVER 100,000 TONS. ODESA PORT SHIPMENTS NEARLY STOPPED.', src: 'REUTERS', status: 'CLAIM', badgeColor: RED },
 ];
 const SMALL: Story[] = [
   { n: '3', scene: sceneJets, head: 'UKRAINE HITS 5 JETS', sum: '3 MIG-31S, 2 SU-34S HIT.', src: 'KYIV', status: 'CLAIM', badgeColor: RED },
@@ -473,7 +486,7 @@ const SMALL: Story[] = [
   { n: '6', scene: sceneEu, head: 'EU LEADERS MEET', sum: 'SUMMIT OPENS IN BRUSSELS.', src: 'EU COUNCIL', status: 'OFFICIAL', badgeColor: GOLD },
   { n: '7', scene: sceneMine, head: '13 DEAD, 13 TRAPPED', sum: 'RESCUE IN WEST JAVA.', src: 'REUTERS', status: 'REPORTED', badgeColor: NAVY },
   { n: '8', scene: sceneChess, head: 'GUKESH V SINDAROV', sum: 'GAME 3, LEVEL 1-1.', src: 'FIDE', status: 'UPCOMING', badgeColor: GREY },
-  { n: '9', scene: sceneChip, head: 'US TIGHTENS CHIP EXPORTS', sum: 'SHIPMENTS PAUSED.', src: 'REUTERS', status: 'REPORTED', badgeColor: NAVY },
+  { n: '9', scene: sceneChip, head: 'US TIGHTENS CHIP EXPORTS', sum: 'AI RELEASES MAY SLIP.', src: 'REUTERS', status: 'REPORTED', badgeColor: NAVY },
   { n: '10', scene: sceneOil, head: 'OIL RISES ON FEARS', sum: 'CRUDE UP IN ASIAN TRADE.', src: 'REUTERS', status: 'REPORTED', badgeColor: NAVY },
 ];
 type AlsoItem = { t: string; src: string; status: string; badgeColor: RGB };
