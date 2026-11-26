@@ -7,6 +7,15 @@
 // text at scale 3 or larger so it stays readable at ~300px wide; no map
 // and no UTC timeline (both were error-prone); every list story carries
 // its source + status; regions are the 5 real ones (no "WORLD" region).
+// v2.1 (26 Nov 2026, after ChatGPT re-audit 8.0/10): editorial patch only,
+// no redesign. Grain-ships sum fixed (shipments nearly stopped, not halted);
+// Mamdani moved to DATE CHECK (first reported 25 Nov) and replaced by the
+// Kremlin story (Reuters, 26 Nov); Nvidia head/sum de-hyped (audit wording
+// shortened by one word to fit the 2-line cell); Kim reworded; Abu Nada title
+// corrected to ECONOMY OFFICIAL per Xinhua/Reuters; counts line now shows
+// the explicit region split (America 2, Europe 6, Asia 10, Mideast 1,
+// Africa 1). Rejected as 26 Nov replacements: Iowa detonation success and
+// the Musk/SpaceX pledge — both first reported 25 Nov.
 // Every story's date was re-checked against its FIRST report date:
 // stories first reported 25 Nov (tariffs, Ras Tanura, Cairo fire,
 // Tiangong, Liverpool) or 24 Nov (Huang) sit in the DATE CHECK box.
@@ -432,7 +441,22 @@ function numberTag(x: number, y: number, n: string): void {
 //   (Reuters 26 Nov).
 // - NOT 26 Nov (moved to DATE CHECK): tariffs proposal (25 Nov),
 //   Ras Tanura claim (25 Nov), Cairo fire (25 Nov), Tiangong
-//   docking (25 Nov), Liverpool 3-0 (25 Nov), Huang return (24 Nov).
+//   docking (25 Nov), Liverpool 3-0 (25 Nov), Huang return (24 Nov),
+//   Mamdani rent freeze (25 Nov, moved in v2.1; replaced in the list by
+//   the Kremlin story, Reuters 26 Nov).
+// - Rejected as 26 Nov replacements in v2.1 (first reported 25 Nov):
+//   Iowa detonation success (detonation + success presser 25 Nov; only
+//   the Reuters podcast roundup is dated 26 Nov) and the Musk/SpaceX
+//   pledge (X post Wednesday 25 Nov; Reuters article dated 26 Nov).
+// - Abu Nada (story 18): Xinhua 26 Nov says "responsible for economic
+//   and education affairs"; Reuters 26 Nov says deputy education
+//   minister who oversaw the economic portfolio. "FINANCE CHIEF" came
+//   from an aggregator headline, not Xinhua — corrected to ECONOMY
+//   OFFICIAL in v2.1.
+// Regions (v2.1): America 2 (Macy's, chip curbs), Europe 6 (grain ships,
+// jets, EU, Kremlin, Norse, Henkel), Asia 10 (Asian stocks, 26/11, West
+// Java, Gukesh, oil, Bangladesh, Nvidia, Korea, Meta suit, Kim),
+// Mideast 1 (Abu Nada), Africa 1 (Congo).
 // Dropped outright (wrong date): jobless claims 189k (25 Nov),
 // Miss Universe (24 Nov), Canary migrants (24 Nov), Sudan strikes
 // (24 Nov), Australia tech law (25 Nov), Poland no-fly zone (25 Nov),
@@ -440,7 +464,7 @@ function numberTag(x: number, y: number, n: string): void {
 type Story = { n: string; scene: Scene; head: string; sum: string; src: string; status: string; badgeColor: RGB };
 const LEADS: Story[] = [
   { n: '1', scene: sceneParade, head: "MACY'S 100TH PARADE POSTPONED", sum: 'FORECAST: GUSTS UP TO 60 MPH. PARADE TO SATURDAY, FIRST IN 100 YEARS.', src: 'AP', status: 'CONFIRMED', badgeColor: LEAF },
-  { n: '2', scene: sceneShip, head: 'UKRAINE SAYS RUSSIA HIT TWO GRAIN SHIPS', sum: 'TWO SHIPS, 100,000 TONS OF GRAIN. EXPORTS HALT.', src: 'REUTERS', status: 'CLAIM', badgeColor: RED },
+  { n: '2', scene: sceneShip, head: 'UKRAINE SAYS RUSSIA HIT TWO GRAIN SHIPS', sum: 'TWO SHIPS, 100,000 TONS OF GRAIN. BLACK SEA PORT SHIPMENTS NEARLY STOPPED.', src: 'REUTERS', status: 'CLAIM', badgeColor: RED },
 ];
 const SMALL: Story[] = [
   { n: '3', scene: sceneJets, head: 'UKRAINE HITS 5 JETS', sum: '3 MIG-31S, 2 SU-34S HIT.', src: 'KYIV', status: 'CLAIM', badgeColor: RED },
@@ -449,21 +473,21 @@ const SMALL: Story[] = [
   { n: '6', scene: sceneEu, head: 'EU LEADERS MEET', sum: 'SUMMIT OPENS IN BRUSSELS.', src: 'EU COUNCIL', status: 'OFFICIAL', badgeColor: GOLD },
   { n: '7', scene: sceneMine, head: '13 DEAD, 13 TRAPPED', sum: 'RESCUE IN WEST JAVA.', src: 'REUTERS', status: 'REPORTED', badgeColor: NAVY },
   { n: '8', scene: sceneChess, head: 'GUKESH V SINDAROV', sum: 'GAME 3, LEVEL 1-1.', src: 'FIDE', status: 'UPCOMING', badgeColor: GREY },
-  { n: '9', scene: sceneChip, head: 'US CHIP CURBS HIT CHINA', sum: 'CHINESE AI SLOWS DOWN.', src: 'REUTERS', status: 'REPORTED', badgeColor: NAVY },
+  { n: '9', scene: sceneChip, head: 'US TIGHTENS CHIP EXPORTS', sum: 'SHIPMENTS PAUSED.', src: 'REUTERS', status: 'REPORTED', badgeColor: NAVY },
   { n: '10', scene: sceneOil, head: 'OIL RISES ON FEARS', sum: 'CRUDE UP IN ASIAN TRADE.', src: 'REUTERS', status: 'REPORTED', badgeColor: NAVY },
 ];
 type AlsoItem = { t: string; src: string; status: string; badgeColor: RGB };
 const ALSO: AlsoItem[] = [
   { t: 'BANGLADESH WAGE UP 36%, PROTESTS', src: 'REUTERS', status: 'REPORTED', badgeColor: NAVY },
-  { t: 'MAMDANI RENT FREEZE UPHELD', src: 'REUTERS', status: 'REPORTED', badgeColor: NAVY },
+  { t: 'KREMLIN SAYS UKRAINE WIDENS WAR', src: 'REUTERS', status: 'CLAIM', badgeColor: RED },
   { t: 'NORSE ATLANTIC WARNS BANKRUPTCY', src: 'REUTERS', status: 'REPORTED', badgeColor: NAVY },
   { t: 'CONGO EBOLA CASES PASS 12,000', src: 'REUTERS', status: 'REPORTED', badgeColor: NAVY },
   { t: 'ITALY ASKS GERMANY ON HENKEL', src: 'REUTERS', status: 'REPORTED', badgeColor: NAVY },
   { t: 'NVIDIA HALTS SERVER SHIPMENTS', src: 'REUTERS', status: 'REPORTED', badgeColor: NAVY },
   { t: 'SOUTH KOREA HIKES RATES TO 3.25%', src: 'BOK', status: 'OFFICIAL', badgeColor: GOLD },
-  { t: 'ISRAEL KILLS HAMAS FINANCE CHIEF', src: 'XINHUA', status: 'REPORTED', badgeColor: NAVY },
+  { t: 'ISRAEL KILLS HAMAS ECONOMY OFFICIAL', src: 'XINHUA', status: 'REPORTED', badgeColor: NAVY },
   { t: 'CONGRESS SUES META IN INDIA', src: 'REUTERS', status: 'REPORTED', badgeColor: NAVY },
-  { t: 'KIM ORDERS MORE TACTICAL NUKES', src: 'KCNA', status: 'REPORTED', badgeColor: NAVY },
+  { t: 'KIM CALLS FOR WIDER TACTICAL NUKE USE', src: 'KCNA', status: 'REPORTED', badgeColor: NAVY },
 ];
 const DATECHECK: string[] = [
   'TARIFFS ON 14 - 25 NOV',
@@ -472,6 +496,7 @@ const DATECHECK: string[] = [
   'RAS TANURA CLAIM - 25 NOV',
   'TIANGONG DOCKING - 25 NOV',
   'HUANG BACK - 24 NOV',
+  'MAMDANI FREEZE - 25 NOV',
 ];
 
 // ---- Page assembly ----
@@ -493,7 +518,7 @@ function buildPage(): void {
   const dw = textWidth(dateLine, 3);
   drawText((W - dw) / 2, 82, dateLine, 3, NAVY);
   drawText((W - dw) / 2 + 9 * 18, 82, '26', 3, RED);
-  drawTextCentered(0, 108, W, '20 STORIES - 10 DRAWN SCENES - 5 REGIONS', 3, INK);
+  drawTextCentered(0, 108, W, 'AMERICA 2 - EUROPE 6 - ASIA 10 - MIDEAST 1 - AFRICA 1', 3, INK);
   hline(MX, 134, CW, INK, 3);
 
   // Lead stories: 2 columns.
@@ -501,13 +526,13 @@ function buildPage(): void {
   LEADS.forEach((s, i) => {
     const x = MX + i * (leadW + leadGap);
     const y = 138;
-    s.scene(x, y, leadW, 70);
-    frame(x, y, leadW, 70, INK, 2);
+    s.scene(x, y, leadW, 62);
+    frame(x, y, leadW, 62, INK, 2);
     numberTag(x, y, s.n);
-    drawPara(x, y + 74, s.head, 4, leadW, INK, 2);
-    drawPara(x, y + 134, s.sum, 3, leadW, INK, 3);
-    drawText(x, y + 210, 'SOURCE: ' + s.src, 2, GREY);
-    badge2(x + leadW - (textWidth(s.status, 2) + 12), y + 206, s.status, s.badgeColor);
+    drawPara(x, y + 66, s.head, 4, leadW, INK, 2);
+    drawPara(x, y + 126, s.sum, 3, leadW, INK, 3);
+    drawText(x, y + 202, 'SOURCE: ' + s.src, 2, GREY);
+    badge2(x + leadW - (textWidth(s.status, 2) + 12), y + 198, s.status, s.badgeColor);
   });
 
   // Small stories: 2 rows x 4 columns.
@@ -515,20 +540,20 @@ function buildPage(): void {
   SMALL.forEach((s, i) => {
     const col = i % 4; const row = Math.floor(i / 4);
     const x = MX + col * (smallW + smallGap);
-    const y = 366 + row * 168;
+    const y = 358 + row * 164;
     s.scene(x, y, smallW, 40);
     frame(x, y, smallW, 40, INK, 2);
     numberTag(x, y, s.n);
-    drawPara(x, y + 44, s.head, 3, smallW, INK, 2);
-    drawPara(x, y + 96, s.sum, 3, smallW, INK, 2);
-    drawText(x, y + 148, s.src, 2, GREY);
-    badge2(x + smallW - (textWidth(s.status, 2) + 12), y + 146, s.status, s.badgeColor);
+    drawPara(x, y + 42, s.head, 3, smallW, INK, 2);
+    drawPara(x, y + 92, s.sum, 3, smallW, INK, 2);
+    drawText(x, y + 144, s.src, 2, GREY);
+    badge2(x + smallW - (textWidth(s.status, 2) + 12), y + 142, s.status, s.badgeColor);
   });
 
   // Also list: stories 11-20, each with source + status.
-  drawText(MX, 702, 'AND ALSO - STORIES 11-20', 2, INK);
+  drawText(MX, 686, 'AND ALSO - STORIES 11-20', 2, INK);
   ALSO.forEach((item, i) => {
-    const y = 720 + i * 24;
+    const y = 704 + i * 24;
     drawText(MX, y, `${11 + i}. ${item.t}`, 3, INK);
     const bw = textWidth(item.status, 2) + 12;
     badge2(MX + CW - bw, y + 1, item.status, item.badgeColor);
@@ -536,14 +561,14 @@ function buildPage(): void {
   });
 
   // Date check: stories that are NOT 26 November.
-  const dcY = 964;
-  rect(MX, dcY, CW, 46, PALE);
-  frame(MX, dcY, CW, 46, RED, 2);
-  drawText(MX + 8, dcY + 3, 'DATE CHECK - THESE ARE NOT 26 NOVEMBER', 2, RED);
+  const dcY = 948;
+  rect(MX, dcY, CW, 64, PALE);
+  frame(MX, dcY, CW, 64, RED, 2);
+  drawText(MX + 8, dcY + 2, 'DATE CHECK - THESE ARE NOT 26 NOVEMBER', 2, RED);
   DATECHECK.forEach((item, i) => {
     const col = i % 3; const row = Math.floor(i / 3);
     const x = MX + 8 + col * 325;
-    const y = dcY + 19 + row * 16;
+    const y = dcY + 18 + row * 15;
     drawText(x, y, 'X', 2, RED);
     drawText(x + 14, y, item, 2, INK);
   });
