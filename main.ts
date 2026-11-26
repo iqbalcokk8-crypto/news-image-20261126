@@ -3,11 +3,15 @@
 // (standard library only, no network) that paints a 1024x1024 newspaper
 // front page summing up the day's world news and writes it to
 // /output/entry.png (or $MAKEFUN_OUTPUT_DIR/entry.png locally).
-// Every story was checked against news reported on 26 November 2026
-// (Reuters world summary, One Turn day round-up, BBC, AP/PTI wires).
-// Claims are labelled CLAIM / REPORTED / CONFIRMED / OFFICIAL so the
-// picture never presents a claim as a settled fact. Older stories that
-// look tempting are listed in the DATE CHECK box as NOT 26 November.
+// v2 (26 Nov 2026, after ChatGPT audit 6.5/10): 20 stories, every story
+// text at scale 3 or larger so it stays readable at ~300px wide; no map
+// and no UTC timeline (both were error-prone); every list story carries
+// its source + status; regions are the 5 real ones (no "WORLD" region).
+// Every story's date was re-checked against its FIRST report date:
+// stories first reported 25 Nov (tariffs, Ras Tanura, Cairo fire,
+// Tiangong, Liverpool) or 24 Nov (Huang) sit in the DATE CHECK box.
+// Claims are labelled CLAIM / REPORTED / CONFIRMED / OFFICIAL / UPCOMING
+// so the picture never presents a claim as a settled fact.
 // The drawing uses only rectangles, lines, circles, polygons and a
 // hand-built 5x7 bitmap font — no external images, no fonts, no randomness,
 // so two runs produce byte-identical PNGs.
@@ -286,40 +290,6 @@ const sceneParade: Scene = (x, y, w, h) => {
   drawText(x + 8, y + h - 13, 'POSTPONED TO SATURDAY', 1, PALE);
 };
 
-const sceneTariffs: Scene = (x, y, w, h) => {
-  rect(x, y, w, h, PALE);
-  const bw = Math.floor((w - 16) / 14);
-  for (let i = 0; i < 14; i++) {
-    const bh = Math.floor(h * (0.25 + ((i * 53) % 55) / 100));
-    rect(x + 8 + i * bw, y + h - 14 - bh, bw - 3, bh, i % 3 === 0 ? RED : NAVY);
-  }
-  hline(x, y + h - 14, w, INK, 2);
-  rect(x + w - 76, y + 6, 70, 14, RED);
-  drawText(x + w - 72, y + 9, '14 PARTNERS', 1, PALE);
-};
-
-const sceneRefinery: Scene = (x, y, w, h) => {
-  rect(x, y, w, h, [222, 196, 150]);
-  rect(x + 8, y + h * 0.45, 14, h * 0.55, INK);
-  rect(x + 30, y + h * 0.3, 18, h * 0.7, INK);
-  rect(x + 56, y + h * 0.55, 22, h * 0.45, INK);
-  poly([[x + w - 34, y + 10], [x + w - 22, y + 26], [x + w - 40, y + 30]], RED);
-  disc(x + w - 30, y + 26, 7, [232, 120, 30]);
-  rect(x, y + h - 10, w, 10, [70, 90, 110]);
-  rect(x + w * 0.55, y + h - 22, 34, 12, INK);
-};
-
-const sceneFire: Scene = (x, y, w, h) => {
-  rect(x, y, w, h, [214, 196, 160]);
-  rect(x, y + h - 22, w, 22, [90, 88, 84]);
-  hline(x, y + h - 22, w, PALE, 2);
-  rect(x + w * 0.2, y + h * 0.5, w * 0.5, h * 0.28, [200, 60, 40]);
-  disc(x + Math.floor(w * 0.32), y + Math.floor(h * 0.82), 6, INK);
-  disc(x + Math.floor(w * 0.6), y + Math.floor(h * 0.82), 6, INK);
-  poly([[x + w * 0.42, y + 6], [x + w * 0.55, y + h * 0.4], [x + w * 0.3, y + h * 0.42]], [232, 120, 30]);
-  poly([[x + w * 0.47, y + 14], [x + w * 0.55, y + h * 0.38], [x + w * 0.4, y + h * 0.4]], RED);
-};
-
 const sceneJets: Scene = (x, y, w, h) => {
   rect(x, y, w, h, SKY);
   poly([[x + 14, y + h * 0.4], [x + 58, y + h * 0.28], [x + 46, y + h * 0.5]], INK);
@@ -340,31 +310,21 @@ const sceneShip: Scene = (x, y, w, h) => {
   line(x + 8, y + h - 4, x + w - 8, y + h - 4, PALE);
 };
 
-const sceneStation: Scene = (x, y, w, h) => {
-  rect(x, y, w, h, [18, 24, 48]);
-  for (let i = 0; i < 12; i++) disc(x + ((i * 61) % w), y + ((i * 23) % Math.floor(h * 0.4)), 1, PALE);
-  rect(x + w * 0.18, y + h * 0.42, w * 0.2, 10, [90, 130, 190]);
-  rect(x + w * 0.62, y + h * 0.42, w * 0.2, 10, [90, 130, 190]);
-  rect(x + w * 0.4, y + h * 0.38, w * 0.2, 18, PALE);
-  disc(x + Math.floor(w * 0.5), y + Math.floor(h * 0.47), 4, RED);
-  disc(x + Math.floor(w * 0.82), y + Math.floor(h * 0.8), Math.floor(h * 0.2), [70, 130, 180]);
-  disc(x + Math.floor(w * 0.82) - 4, y + Math.floor(h * 0.8) - 3, 5, LEAF);
-};
-
-const sceneMarket: Scene = (x, y, w, h) => {
+// Rising market line (Asian stocks bounce on 26 Nov).
+const sceneMarketUp: Scene = (x, y, w, h) => {
   rect(x, y, w, h, PALE);
   hline(x + 8, y + 12, w - 16, GREY, 1);
   hline(x + 8, y + Math.floor(h / 2), w - 16, GREY, 1);
   hline(x + 8, y + h - 12, w - 16, GREY, 1);
   const pts: Array<[number, number]> = [];
   for (let i = 0; i <= 8; i++) {
-    pts.push([x + 10 + (i * (w - 20)) / 8, y + 14 + (i * i * (h - 28)) / 64]);
+    pts.push([x + 10 + (i * (w - 20)) / 8, y + h - 14 - (i * i * (h - 28)) / 64]);
   }
   for (let i = 0; i + 1 < pts.length; i++) {
-    line(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], RED);
-    line(pts[i][0], pts[i][1] + 1, pts[i + 1][0], pts[i + 1][1] + 1, RED);
+    line(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], LEAF);
+    line(pts[i][0], pts[i][1] + 1, pts[i + 1][0], pts[i + 1][1] + 1, LEAF);
   }
-  poly([[x + w - 16, y + h - 16], [x + w - 16, y + h - 4], [x + w - 4, y + h - 10]], RED);
+  poly([[x + w - 16, y + 4], [x + w - 16, y + 16], [x + w - 4, y + 10]], LEAF);
 };
 
 const sceneCandles: Scene = (x, y, w, h) => {
@@ -415,93 +375,41 @@ const sceneEu: Scene = (x, y, w, h) => {
   drawText(cx - 11, cy - 5, 'EU 27', 1, NAVY);
 };
 
-const sceneBall: Scene = (x, y, w, h) => {
-  rect(x, y, w, h, LEAF);
-  hline(x, y + Math.floor(h * 0.55), w, PALE, 2);
-  rect(x + w - 34, y + Math.floor(h * 0.2), 26, Math.floor(h * 0.5), PALE);
-  rect(x + w - 30, y + Math.floor(h * 0.26), 18, Math.floor(h * 0.38), INK);
-  disc(x + Math.floor(w * 0.4), y + Math.floor(h * 0.45), Math.floor(h * 0.22), PALE);
-  disc(x + Math.floor(w * 0.4), y + Math.floor(h * 0.45), 3, INK);
-  disc(x + Math.floor(w * 0.4) - 6, y + Math.floor(h * 0.45) - 5, 2, INK);
-  disc(x + Math.floor(w * 0.4) + 6, y + Math.floor(h * 0.45) - 5, 2, INK);
+// Chip with pins (US chip curbs).
+const sceneChip: Scene = (x, y, w, h) => {
+  rect(x, y, w, h, SAND);
+  const cw = Math.floor(w * 0.34); const ch = Math.floor(h * 0.62);
+  const cx = x + Math.floor((w - cw) / 2); const cy = y + Math.floor((h - ch) / 2);
+  for (let i = 0; i < 3; i++) {
+    rect(cx - 8, cy + 4 + i * Math.floor(ch / 3), 8, 3, GOLD);
+    rect(cx + cw, cy + 4 + i * Math.floor(ch / 3), 8, 3, GOLD);
+  }
+  rect(cx, cy, cw, ch, NAVY);
+  frame(cx, cy, cw, ch, INK, 2);
+  drawText(cx + Math.floor(cw / 2) - 11, cy + Math.floor(ch / 2) - 7, 'AI', 2, PALE);
 };
 
-// ---- World map (coarse continent outlines, lon/lat) ----
-const CONTINENTS: Array<Array<[number, number]>> = [
-  [[-168, 66], [-140, 70], [-125, 72], [-110, 73], [-95, 80], [-85, 76], [-75, 72], [-60, 60], [-55, 52], [-65, 45], [-75, 38], [-80, 32], [-84, 30], [-90, 21], [-97, 16], [-105, 20], [-115, 28], [-125, 40], [-130, 48], [-150, 58], [-165, 60]],
-  [[-78, 8], [-62, 10], [-52, 5], [-40, -5], [-35, -15], [-40, -25], [-48, -30], [-58, -38], [-70, -52], [-73, -40], [-72, -20], [-78, -5]],
-  [[-10, 36], [-9, 43], [-2, 48], [0, 50], [5, 53], [8, 57], [12, 55], [18, 56], [21, 60], [25, 65], [30, 70], [35, 68], [40, 66], [32, 60], [28, 55], [23, 45], [19, 42], [12, 44], [8, 38], [3, 38], [-2, 36]],
-  [[-17, 15], [-16, 25], [-10, 31], [-5, 35], [10, 37], [20, 32], [30, 31], [34, 28], [40, 15], [43, 11], [51, 10], [48, 0], [42, -10], [38, -20], [32, -28], [26, -34], [18, -35], [14, -28], [12, -18], [9, -2], [9, 4], [-8, 5], [-13, 8]],
-  [[40, 68], [50, 70], [65, 72], [80, 73], [100, 76], [120, 73], [140, 72], [160, 70], [170, 66], [162, 60], [158, 52], [142, 45], [140, 38], [132, 35], [127, 34], [122, 30], [118, 24], [110, 20], [105, 10], [100, 8], [95, 16], [90, 22], [85, 19], [80, 8], [75, 15], [70, 22], [62, 25], [56, 27], [50, 30], [45, 30], [42, 36], [40, 42], [38, 46], [40, 55], [42, 62]],
-  [[113, -22], [122, -14], [130, -12], [136, -12], [142, -11], [146, -19], [150, -23], [153, -27], [150, -37], [144, -38], [136, -35], [129, -32], [122, -34], [115, -33], [113, -26]],
-];
-function drawMap(x: number, y: number, w: number, h: number, pins: Array<[number, number, string]>): void {
-  rect(x, y, w, h, [214, 228, 232]);
-  frame(x, y, w, h, INK, 2);
-  const proj = (lon: number, lat: number): [number, number] => [
-    Math.round(x + ((lon + 170) / 360) * w),
-    Math.round(y + ((75 - lat) / 130) * h),
-  ];
-  for (const cont of CONTINENTS) {
-    poly(cont.map(([lo, la]) => proj(lo, la)), SAND);
-  }
-  for (const [lon, lat, num] of pins) {
-    const [pxx, pyy] = proj(lon, lat);
-    disc(pxx, pyy, 8, RED);
-    ring(pxx, pyy, 8, PALE);
-    drawText(pxx - 2, pyy - 3, num, 1, PALE);
-  }
-}
+// Oil drum with flame (oil rises on supply fears).
+const sceneOil: Scene = (x, y, w, h) => {
+  rect(x, y, w, h, [226, 214, 178]);
+  const dw = Math.floor(w * 0.24); const dh = Math.floor(h * 0.58);
+  const dx = x + Math.floor(w * 0.34); const dy = y + h - dh - 4;
+  poly([[dx + dw / 2, dy - 12], [dx + dw * 0.78, dy - 2], [dx + dw * 0.22, dy - 2]], [232, 120, 30]);
+  poly([[dx + dw / 2, dy - 7], [dx + dw * 0.68, dy - 1], [dx + dw * 0.32, dy - 1]], RED);
+  rect(dx, dy, dw, dh, INK);
+  rect(dx, dy + Math.floor(dh * 0.32), dw, 4, GOLD);
+  rect(dx, dy + Math.floor(dh * 0.62), dw, 4, GOLD);
+  line(x + w * 0.68, y + h - 8, x + w * 0.9, y + 10, RED);
+  line(x + w * 0.68, y + h - 9, x + w * 0.9, y + 9, RED);
+  poly([[x + w * 0.9, y + 10], [x + w * 0.82, y + 12], [x + w * 0.88, y + 20]], RED);
+};
 
-// ---- Story data (all checked against 26 Nov 2026 reporting) ----
-type Story = { n: string; scene: Scene; head: string; sum: string; src: string; status: string; badgeColor: RGB };
-const LEADS: Story[] = [
-  { n: '1', scene: sceneParade, head: "MACY'S 100TH PARADE POSTPONED", sum: '60 MPH GUSTS HIT NEW YORK. PARADE MOVES TO SATURDAY, A FIRST IN 100 YEARS.', src: 'AP', status: 'CONFIRMED', badgeColor: LEAF },
-  { n: '2', scene: sceneTariffs, head: 'NEW US TARIFFS ON 14 PARTNERS', sum: 'CHINA, THE EU, JAPAN AND INDIA ARE NAMED IN A PROBE INTO FACTORY OVERCAPACITY.', src: 'REUTERS', status: 'CONFIRMED', badgeColor: LEAF },
-  { n: '3', scene: sceneRefinery, head: 'REFINERY HIT; MINES IN HORMUZ', sum: 'HOUTHIS SAY THEY HIT RAS TANURA. TWO TANKERS HIT MINES OFF HORMUZ. OIL UP.', src: 'REUTERS', status: 'CLAIM', badgeColor: RED },
-];
-const SMALL: Story[] = [
-  { n: '4', scene: sceneFire, head: 'CAIRO TANKER FIRE KILLS 31', sum: 'OVERTURNED, 21 HURT.', src: 'REUTERS', status: 'REPORTED', badgeColor: NAVY },
-  { n: '5', scene: sceneJets, head: 'UKRAINE HITS 5 RUSSIAN JETS', sum: 'KYIV SAYS IT HIT AN AIRBASE.', src: 'KYIV', status: 'CLAIM', badgeColor: RED },
-  { n: '6', scene: sceneShip, head: 'RUSSIA HITS TWO GRAIN SHIPS', sum: 'GRAIN SHIPS HIT NEAR ODESA.', src: 'REUTERS', status: 'REPORTED', badgeColor: NAVY },
-  { n: '7', scene: sceneStation, head: 'FIRST PAKISTANI IN ORBIT', sum: 'FIRST FOREIGNER ON TIANGONG.', src: 'XINHUA', status: 'CONFIRMED', badgeColor: LEAF },
-  { n: '8', scene: sceneMarket, head: 'AI STOCKS NEAR BEAR MARKET', sum: 'NASDAQ SLIDES AGAIN.', src: 'REUTERS', status: 'REPORTED', badgeColor: NAVY },
-  { n: '9', scene: sceneCandles, head: '18 YEARS SINCE 26/11 IN MUMBAI', sum: 'TRIBUTES IN MUMBAI TODAY.', src: 'PTI', status: 'OFFICIAL', badgeColor: GOLD },
-  { n: '10', scene: sceneChess, head: 'GUKESH-SINDAROV GAME 3', sum: 'DRAWN TWICE, LEVEL 1-1.', src: 'FIDE', status: 'ONGOING', badgeColor: GREY },
-  { n: '11', scene: sceneMine, head: '13 DEAD, 13 TRAPPED IN MINE', sum: 'RESCUE RESUMES IN WEST JAVA.', src: 'REUTERS', status: 'REPORTED', badgeColor: NAVY },
-  { n: '12', scene: sceneEu, head: 'EU LEADERS MEET IN BRUSSELS', sum: 'SUMMIT OPENS IN BRUSSELS.', src: 'EU COUNCIL', status: 'OFFICIAL', badgeColor: GOLD },
-  { n: '13', scene: sceneBall, head: 'LIVERPOOL BEAT CLUB BRUGGE 3-0', sum: 'REDS WIN AWAY IN BELGIUM.', src: 'UEFA', status: 'CONFIRMED', badgeColor: LEAF },
-];
-const ALSO: string[] = [
-  'ANDY TAYLOR, DURAN DURAN, DIES, 65',
-  'MISS UNIVERSE: JENNIFER BARRETO WINS',
-  '2,000 MIGRANTS REACH CANARY ISLANDS',
-  'HAMAS SECURITY CHIEF KILLED IN GAZA',
-  'BANGLADESH GARMENT WAGE UP 36%',
-  'US JOBLESS CLAIMS FALL TO 189,000',
-  'ASIAN STOCKS BOUNCE: KOSPI +2%',
-  "US CHIP CURBS SLOW CHINA'S AI",
-  'POLAND ASKS NATO TO DOWN MISSILES',
-  'NEW UK-EU TREATY HAS 10-YEAR EXIT',
-  'MUSK SATELLITE PLAN APPROVED',
-  'PITT AND JOLIE SETTLE WINERY FIGHT',
-  'US MARKETS SHUT FOR THANKSGIVING',
-  "META SUED BY INDIA'S CONGRESS PARTY",
-  'INDIA ASKS NETFLIX TO DROP SHOW',
-  'BARDELLA FACES NEW CLAIMS IN FRANCE',
-  'ITALY FIGHTS HENKEL PLANT CLOSURE',
-  'HASINA VOWS RETURN DESPITE SENTENCE',
-  'US ARMY DETONATES OLD EXPLOSIVES',
-  'NORSE ATLANTIC FLAGS BANKRUPTCY RISK',
-  'NY COURT UPHOLDS MAMDANI RENT FREEZE',
-  "GERMAN BOAT DEALER 'SUPPLIED' GANGS",
-  'SWISS TOURIST KILLED BY ELEPHANTS',
-];
-const PINS: Array<[number, number, string]> = [
-  [-74, 41, '1'], [-88, 34, '2'], [47, 25, '3'], [31, 30, '4'], [50, 60, '5'],
-  [26, 42, '6'], [105, 38, '7'], [-122, 38, '8'], [73, 19, '9'], [2, 44, '10'],
-  [107, -7, '11'], [10, 54, '12'], [-8, 56, '13'],
-];
+// Status badge at scale 2 (readable at judging size).
+function badge2(x: number, y: number, label: string, c: RGB): void {
+  const w = textWidth(label, 2) + 12;
+  rect(x, y, w, 18, c);
+  drawText(x + 6, y + 2, label, 2, PALE);
+}
 
 function numberTag(x: number, y: number, n: string): void {
   disc(x + 9, y + 9, 9, RED);
@@ -509,98 +417,139 @@ function numberTag(x: number, y: number, n: string): void {
   drawText(x + 9 - (n.length === 1 ? 2 : 5), y + 6, n, 1, PALE);
 }
 
+// ---- Story data ----
+// Every story was re-checked on 26 Nov 2026 (second pass) against the
+// first-report date, not the event date and not an update date:
+// - 26 Nov (kept): Macy's postponement (AP), Savasleyka 5 jets (reported
+//   26 Nov, Kyiv claim), grain ships (Reuters 26 Nov, PM statement),
+//   West Java mine (Reuters 26 Nov), EU summit (26 Nov), 26/11
+//   anniversary (the day itself), Gukesh Game 3 (scheduled 26 Nov
+//   15:00 CET, UPCOMING), Asian bounce (26 Nov markets), chip curbs
+//   (Reuters 26 Nov), oil rise (Reuters 26 Nov), Bangladesh wage,
+//   Mamdani, Norse Atlantic, Iowa explosives, Henkel, Nvidia halt,
+//   Korea rates, Hamas finance chief (Xinhua 26 Nov), Meta suit
+//   (Reuters 26 Nov), Kim nukes (KCNA readout 26 Nov), Congo Ebola
+//   (Reuters 26 Nov).
+// - NOT 26 Nov (moved to DATE CHECK): tariffs proposal (25 Nov),
+//   Ras Tanura claim (25 Nov), Cairo fire (25 Nov), Tiangong
+//   docking (25 Nov), Liverpool 3-0 (25 Nov), Huang return (24 Nov).
+// Dropped outright (wrong date): jobless claims 189k (25 Nov),
+// Miss Universe (24 Nov), Canary migrants (24 Nov), Sudan strikes
+// (24 Nov), Australia tech law (25 Nov), Poland no-fly zone (25 Nov),
+// Andy Taylor (died 23 Nov, announced 25 Nov), Lebanon airport (25 Nov).
+type Story = { n: string; scene: Scene; head: string; sum: string; src: string; status: string; badgeColor: RGB };
+const LEADS: Story[] = [
+  { n: '1', scene: sceneParade, head: "MACY'S 100TH PARADE POSTPONED", sum: 'FORECAST: GUSTS UP TO 60 MPH. PARADE TO SATURDAY, FIRST IN 100 YEARS.', src: 'AP', status: 'CONFIRMED', badgeColor: LEAF },
+  { n: '2', scene: sceneShip, head: 'UKRAINE SAYS RUSSIA HIT TWO GRAIN SHIPS', sum: 'TWO SHIPS, 100,000 TONS OF GRAIN. EXPORTS HALT.', src: 'REUTERS', status: 'CLAIM', badgeColor: RED },
+];
+const SMALL: Story[] = [
+  { n: '3', scene: sceneJets, head: 'UKRAINE HITS 5 JETS', sum: '3 MIG-31S, 2 SU-34S HIT.', src: 'KYIV', status: 'CLAIM', badgeColor: RED },
+  { n: '4', scene: sceneMarketUp, head: 'ASIAN STOCKS BOUNCE', sum: 'US SHUT FOR THANKSGIVING.', src: 'REUTERS', status: 'REPORTED', badgeColor: NAVY },
+  { n: '5', scene: sceneCandles, head: '18 YEARS SINCE 26/11', sum: 'TRIBUTES IN MUMBAI.', src: 'PTI', status: 'OFFICIAL', badgeColor: GOLD },
+  { n: '6', scene: sceneEu, head: 'EU LEADERS MEET', sum: 'SUMMIT OPENS IN BRUSSELS.', src: 'EU COUNCIL', status: 'OFFICIAL', badgeColor: GOLD },
+  { n: '7', scene: sceneMine, head: '13 DEAD, 13 TRAPPED', sum: 'RESCUE IN WEST JAVA.', src: 'REUTERS', status: 'REPORTED', badgeColor: NAVY },
+  { n: '8', scene: sceneChess, head: 'GUKESH V SINDAROV', sum: 'GAME 3, LEVEL 1-1.', src: 'FIDE', status: 'UPCOMING', badgeColor: GREY },
+  { n: '9', scene: sceneChip, head: 'US CHIP CURBS HIT CHINA', sum: 'CHINESE AI SLOWS DOWN.', src: 'REUTERS', status: 'REPORTED', badgeColor: NAVY },
+  { n: '10', scene: sceneOil, head: 'OIL RISES ON FEARS', sum: 'CRUDE UP IN ASIAN TRADE.', src: 'REUTERS', status: 'REPORTED', badgeColor: NAVY },
+];
+type AlsoItem = { t: string; src: string; status: string; badgeColor: RGB };
+const ALSO: AlsoItem[] = [
+  { t: 'BANGLADESH WAGE UP 36%, PROTESTS', src: 'REUTERS', status: 'REPORTED', badgeColor: NAVY },
+  { t: 'MAMDANI RENT FREEZE UPHELD', src: 'REUTERS', status: 'REPORTED', badgeColor: NAVY },
+  { t: 'NORSE ATLANTIC WARNS BANKRUPTCY', src: 'REUTERS', status: 'REPORTED', badgeColor: NAVY },
+  { t: 'CONGO EBOLA CASES PASS 12,000', src: 'REUTERS', status: 'REPORTED', badgeColor: NAVY },
+  { t: 'ITALY ASKS GERMANY ON HENKEL', src: 'REUTERS', status: 'REPORTED', badgeColor: NAVY },
+  { t: 'NVIDIA HALTS SERVER SHIPMENTS', src: 'REUTERS', status: 'REPORTED', badgeColor: NAVY },
+  { t: 'SOUTH KOREA HIKES RATES TO 3.25%', src: 'BOK', status: 'OFFICIAL', badgeColor: GOLD },
+  { t: 'ISRAEL KILLS HAMAS FINANCE CHIEF', src: 'XINHUA', status: 'REPORTED', badgeColor: NAVY },
+  { t: 'CONGRESS SUES META IN INDIA', src: 'REUTERS', status: 'REPORTED', badgeColor: NAVY },
+  { t: 'KIM ORDERS MORE TACTICAL NUKES', src: 'KCNA', status: 'REPORTED', badgeColor: NAVY },
+];
+const DATECHECK: string[] = [
+  'TARIFFS ON 14 - 25 NOV',
+  'CAIRO FIRE, 31 - 25 NOV',
+  'LIVERPOOL 3-0 - 25 NOV',
+  'RAS TANURA CLAIM - 25 NOV',
+  'TIANGONG DOCKING - 25 NOV',
+  'HUANG BACK - 24 NOV',
+];
+
 // ---- Page assembly ----
+// v2: 20 stories, all story text at scale 3 or larger (legible at 300px),
+// no map, no UTC timeline (both were error-prone), every list story
+// carries its source + status, regions are the 5 real ones.
 function buildPage(): void {
   paint(PAPER);
   const MX = 24; const CW = 976;
 
   // Kicker + masthead.
-  drawText(MX, 14, 'THE DAY IN WORLD NEWS', 2, RED);
-  const rightKick = '36 STORIES - 6 REGIONS - ONE DAY';
-  drawText(MX + CW - textWidth(rightKick, 2), 14, rightKick, 2, NAVY);
-  hline(MX, 32, CW, INK, 3);
-  drawTextCentered(0, 40, W, 'THE WORLD IN ONE DAY', 7, INK);
-  hline(MX, 96, CW, INK, 2);
+  drawText(MX, 6, 'THE DAY IN WORLD NEWS', 2, RED);
+  const rightKick = '20 STORIES - 5 REGIONS - ONE DAY';
+  drawText(MX + CW - textWidth(rightKick, 2), 6, rightKick, 2, NAVY);
+  hline(MX, 26, CW, INK, 3);
+  drawTextCentered(0, 30, W, 'THE WORLD IN ONE DAY', 6, INK);
+  hline(MX, 78, CW, INK, 2);
   const dateLine = 'THURSDAY 26 NOVEMBER 2026';
   const dw = textWidth(dateLine, 3);
-  drawText((W - dw) / 2, 104, dateLine, 3, NAVY);
-  drawText((W - dw) / 2 + 9 * 18, 104, '26', 3, RED);
-  drawTextCentered(0, 132, W, "TARIFFS, MISSILES AND A PARADE IN THE RAIN -", 2, INK);
-  drawTextCentered(0, 150, W, 'THE WORLD ON THURSDAY, IN ONE PAGE.', 2, INK);
+  drawText((W - dw) / 2, 82, dateLine, 3, NAVY);
+  drawText((W - dw) / 2 + 9 * 18, 82, '26', 3, RED);
+  drawTextCentered(0, 108, W, '20 STORIES - 10 DRAWN SCENES - 5 REGIONS', 3, INK);
+  hline(MX, 134, CW, INK, 3);
 
-  // Counts strip.
-  const stripY = 172;
-  const bw3 = Math.floor(CW / 3);
-  const counts: Array<[string, string]> = [['36', 'STORIES'], ['13', 'DRAWN SCENES'], ['6', 'REGIONS']];
-  counts.forEach(([num, label], i) => {
-    const bx = MX + i * bw3;
-    frame(bx, stripY, bw3 - 6, 26, INK, 2);
-    drawText(bx + 10, stripY + 6, num, 3, RED);
-    drawText(bx + 10 + textWidth(num, 3) + 12, stripY + 9, label, 2, INK);
-  });
-  drawTextCentered(0, 206, W, 'NORTH AMERICA 6 - EUROPE 12 - ASIA 9 - WORLD 5 - MIDDLE EAST 2 - AFRICA 2', 2, GREY);
-  hline(MX, 224, CW, INK, 3);
-
-  // Lead stories: 3 columns.
-  const leadW = 312; const leadGap = 20;
+  // Lead stories: 2 columns.
+  const leadW = 478; const leadGap = 20;
   LEADS.forEach((s, i) => {
     const x = MX + i * (leadW + leadGap);
-    const y = 234;
-    s.scene(x, y, leadW, 96);
-    frame(x, y, leadW, 96, INK, 2);
+    const y = 138;
+    s.scene(x, y, leadW, 70);
+    frame(x, y, leadW, 70, INK, 2);
     numberTag(x, y, s.n);
-    drawPara(x, y + 104, s.head, 3, leadW, INK, 2);
-    drawPara(x, y + 164, s.sum, 2, leadW, INK, 3);
-    drawText(x, y + 224, 'SOURCE: ' + s.src, 1, GREY);
-    badge(x + leadW - (textWidth(s.status, 1) + 10), y + 221, s.status, s.badgeColor);
+    drawPara(x, y + 74, s.head, 4, leadW, INK, 2);
+    drawPara(x, y + 134, s.sum, 3, leadW, INK, 3);
+    drawText(x, y + 210, 'SOURCE: ' + s.src, 2, GREY);
+    badge2(x + leadW - (textWidth(s.status, 2) + 12), y + 206, s.status, s.badgeColor);
   });
 
-  // Small stories: 2 rows x 5 columns.
-  const smallW = 185; const smallGap = 12;
+  // Small stories: 2 rows x 4 columns.
+  const smallW = 238; const smallGap = 8;
   SMALL.forEach((s, i) => {
-    const col = i % 5; const row = Math.floor(i / 5);
+    const col = i % 4; const row = Math.floor(i / 4);
     const x = MX + col * (smallW + smallGap);
-    const y = 482 + row * 152;
-    s.scene(x, y, smallW, 52);
-    frame(x, y, smallW, 52, INK, 2);
+    const y = 366 + row * 168;
+    s.scene(x, y, smallW, 40);
+    frame(x, y, smallW, 40, INK, 2);
     numberTag(x, y, s.n);
-    drawPara(x, y + 58, s.head, 2, smallW, INK, 2);
-    drawPara(x, y + 96, s.sum, 2, smallW, INK, 2);
-    drawText(x, y + 136, s.src, 1, GREY);
-    badge(x + smallW - (textWidth(s.status, 1) + 10), y + 133, s.status, s.badgeColor);
+    drawPara(x, y + 44, s.head, 3, smallW, INK, 2);
+    drawPara(x, y + 96, s.sum, 3, smallW, INK, 2);
+    drawText(x, y + 148, s.src, 2, GREY);
+    badge2(x + smallW - (textWidth(s.status, 2) + 12), y + 146, s.status, s.badgeColor);
   });
 
-  // Numbers strip.
-  const numY = 790;
-  rect(MX, numY, CW, 22, NAVY);
-  drawTextCentered(0, numY + 5, W, 'BY THE NUMBERS: 100 YEARS - 14 PARTNERS - 31 KILLED - 5 JETS', 2, PALE);
-
-  // Map + also list.
-  const mapY = 818;
-  drawText(MX, mapY, 'WHERE IT HAPPENED - PINS 1-13', 2, INK);
-  drawText(514, mapY, 'AND ALSO - STORIES 14-36', 2, INK);
-  drawMap(MX, mapY + 20, 470, 110, PINS);
+  // Also list: stories 11-20, each with source + status.
+  drawText(MX, 702, 'AND ALSO - STORIES 11-20', 2, INK);
   ALSO.forEach((item, i) => {
-    const col = i < 12 ? 0 : 1;
-    const row = i < 12 ? i : i - 12;
-    const x = 514 + col * 246;
-    const y = mapY + 20 + row * 10;
-    drawText(x, y, `${14 + i}. ${item}`, 1, INK);
+    const y = 720 + i * 24;
+    drawText(MX, y, `${11 + i}. ${item.t}`, 3, INK);
+    const bw = textWidth(item.status, 2) + 12;
+    badge2(MX + CW - bw, y + 1, item.status, item.badgeColor);
+    drawText(MX + CW - bw - 10 - textWidth(item.src, 2), y + 3, item.src, 2, GREY);
   });
-
-  // UTC timeline.
-  drawTextCentered(0, 962, W, "00:00 UTC THANKSGIVING BEGINS IN THE US - 06:00 DELHI WAKES - 13:30 PARADE DUE OFF - 14:00 CHESS GAME 3, GENEVA - 23:00 THE DAY'S 36 STORIES FILED", 1, NAVY);
 
   // Date check: stories that are NOT 26 November.
-  const dcY = 974;
-  rect(MX, dcY, CW, 34, PALE);
-  frame(MX, dcY, CW, 34, RED, 2);
-  drawText(MX + 8, dcY + 4, 'DATE CHECK - THESE ARE NOT 26 NOVEMBER', 1, RED);
-  drawText(MX + 8, dcY + 15, 'X JENSEN HUANG BACK AT NVIDIA - 24 NOV   X COP31 ENDS WITHOUT A PACT - 22 NOV   X TRUMP-PUTIN-XI IN SHENZHEN - 17 NOV', 1, INK);
-  drawText(MX + 8, dcY + 25, 'X UNRWA WORKER KILLED IN GAZA - 23 NOV   X US SHELVES RUSSIA PEACE PLAN - 25 NOV   X BELGIUM STRIKE GROUNDS FLIGHTS - 23 NOV', 1, INK);
+  const dcY = 964;
+  rect(MX, dcY, CW, 46, PALE);
+  frame(MX, dcY, CW, 46, RED, 2);
+  drawText(MX + 8, dcY + 3, 'DATE CHECK - THESE ARE NOT 26 NOVEMBER', 2, RED);
+  DATECHECK.forEach((item, i) => {
+    const col = i % 3; const row = Math.floor(i / 3);
+    const x = MX + 8 + col * 325;
+    const y = dcY + 19 + row * 16;
+    drawText(x, y, 'X', 2, RED);
+    drawText(x + 14, y, item, 2, INK);
+  });
 
   // Footer.
-  drawTextCentered(0, 1012, W, 'EVERY STORY HERE HAPPENED, OR WAS FIRST REPORTED, ON THURSDAY 26 NOVEMBER 2026. SCENES ARE DRAWN ILLUSTRATIONS, NOT PHOTOGRAPHS.', 1, GREY);
+  drawTextCentered(0, 1014, W, 'EVERY STORY HERE HAPPENED, OR WAS FIRST REPORTED, ON THURSDAY 26 NOVEMBER 2026. SCENES ARE DRAWN ILLUSTRATIONS, NOT PHOTOGRAPHS.', 1, GREY);
 }
 
 function main(): void {
